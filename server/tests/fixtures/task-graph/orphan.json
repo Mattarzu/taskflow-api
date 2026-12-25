@@ -1,0 +1,16 @@
+{
+  "tasks": [
+    {
+      "id": "build",
+      "title": "Compilar servicio",
+      "durationHours": 3,
+      "dependsOn": ["missing-lib"]
+    },
+    {
+      "id": "ship",
+      "title": "Publicar artefacto",
+      "durationHours": 1,
+      "dependsOn": ["build"]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "tasks": [
+    { "id": "bad", "title": "Duración negativa", "durationHours": -3 }
+  ]
+}
