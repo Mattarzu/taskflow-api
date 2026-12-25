@@ -1,0 +1,4 @@
+{"id":"design","title":"Diseñar contrato de API","durationHours":4,"dependsOn":[]}
+{"id":"docs","title":"Redactar guía de integración","durationHours":3,"dependsOn":["design"]}
+{"id":"implement","title":"Implementar endpoints","durationHours":6,"dependsOn":["design"]}
+{"id":"test","title":"Validar flujo de tareas","durationHours":2,"dependsOn":["implement"]}

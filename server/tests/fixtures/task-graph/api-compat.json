@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "title": "Tarea existente A",
+    "completed": false,
+    "userId": 10,
+    "createdAt": "2026-12-20T12:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "title": "Tarea existente B",
+    "completed": true,
+    "userId": 10,
+    "createdAt": "2026-12-21T09:30:00.000Z"
+  }
+]

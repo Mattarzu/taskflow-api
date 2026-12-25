@@ -1,0 +1,33 @@
+{
+  "asOf": "2026-12-25T00:00:00.000Z",
+  "tasks": [
+    {
+      "id": "design",
+      "title": "Diseñar contrato de API",
+      "durationHours": 4,
+      "dependsOn": [],
+      "deadline": "2026-12-26T00:00:00.000Z"
+    },
+    {
+      "id": "docs",
+      "title": "Redactar guía de integración",
+      "durationHours": 3,
+      "dependsOn": ["design"],
+      "deadline": "2026-12-27T00:00:00.000Z"
+    },
+    {
+      "id": "implement",
+      "title": "Implementar endpoints",
+      "durationHours": 6,
+      "dependsOn": ["design"],
+      "deadline": "2026-12-26T12:00:00.000Z"
+    },
+    {
+      "id": "test",
+      "title": "Validar flujo de tareas",
+      "durationHours": 2,
+      "dependsOn": ["implement"],
+      "deadline": "2026-12-26T18:00:00.000Z"
+    }
+  ]
+}

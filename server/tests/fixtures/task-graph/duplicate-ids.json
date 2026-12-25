@@ -1,0 +1,6 @@
+{
+  "tasks": [
+    { "id": "dup", "title": "Primera", "durationHours": 1 },
+    { "id": "dup", "title": "Segunda", "durationHours": 2 }
+  ]
+}

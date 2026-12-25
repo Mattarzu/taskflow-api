@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "alpha",
+      "title": "Preparar esquema",
+      "durationHours": 2,
+      "dependsOn": ["gamma"]
+    },
+    {
+      "id": "beta",
+      "title": "Cargar datos",
+      "durationHours": 2,
+      "dependsOn": ["alpha"]
+    },
+    {
+      "id": "gamma",
+      "title": "Publicar snapshot",
+      "durationHours": 1,
+      "dependsOn": ["beta"]
+    }
+  ]
+}

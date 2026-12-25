@@ -1,0 +1,32 @@
+{
+  "tasks": [
+    {
+      "id": "intake",
+      "title": "Recibir requerimiento",
+      "durationHours": 2,
+      "dependsOn": [],
+      "deadline": "2026-12-25T06:00:00.000Z"
+    },
+    {
+      "id": "review",
+      "title": "Revisar alcance",
+      "durationHours": 3,
+      "dependsOn": ["intake"],
+      "deadline": "2026-12-25T04:00:00.000Z"
+    },
+    {
+      "id": "release",
+      "title": "Liberar cambio",
+      "durationHours": 4,
+      "dependsOn": ["review"],
+      "deadline": "2026-12-25T08:00:00.000Z"
+    },
+    {
+      "id": "notify",
+      "title": "Avisar a soporte",
+      "durationHours": 1,
+      "dependsOn": ["intake"],
+      "deadline": "2026-12-25T12:00:00.000Z"
+    }
+  ]
+}
