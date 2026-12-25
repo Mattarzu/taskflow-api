@@ -8,15 +8,22 @@ export const validateAuthPayload = (req, res, next) => {
     return res.status(400).json({ message: "Email y password requeridos" });
   }
 
-  if (!EMAIL_REGEX.test(email)) {
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ message: "Email o password inválidos" });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (!EMAIL_REGEX.test(normalizedEmail)) {
     return res.status(400).json({ message: "Email inválido" });
   }
 
-  if (typeof password !== "string" || password.length < 6 || password.length > 100) {
+  if (password.length < 6 || password.length > 100) {
     return res
       .status(400)
       .json({ message: "Password debe tener entre 6 y 100 caracteres" });
   }
 
+  req.body.email = normalizedEmail;
   next();
 };

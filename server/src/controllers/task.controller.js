@@ -1,13 +1,44 @@
 import prisma from "../config/db.js";
 
+const parseTaskId = (rawId) => {
+  if (typeof rawId !== "string" || !/^[1-9]\d*$/.test(rawId)) {
+    return null;
+  }
+
+  const taskId = Number(rawId);
+  return Number.isSafeInteger(taskId) ? taskId : null;
+};
+
+const parseTitle = (title) => {
+  if (typeof title !== "string") {
+    return null;
+  }
+
+  const trimmed = title.trim();
+  return trimmed === "" ? null : trimmed;
+};
+
 /* =========================
    GET TASKS (USER)
 ========================= */
+const requireUserId = (req, res) => {
+  if (!Number.isInteger(req.user?.id) || req.user.id <= 0) {
+    res.status(401).json({ message: "Token inválido" });
+    return null;
+  }
+  return req.user.id;
+};
+
 export const getTasks = async (req, res) => {
   try {
+    const userId = requireUserId(req, res);
+    if (userId === null) {
+      return;
+    }
+
     const tasks = await prisma.task.findMany({
       where: {
-        userId: req.user.id,
+        userId,
       },
       orderBy: {
         createdAt: "desc",
@@ -28,7 +59,12 @@ export const getTasks = async (req, res) => {
 ========================= */
 export const createTask = async (req, res) => {
   try {
-    const { title } = req.body;
+    const userId = requireUserId(req, res);
+    if (userId === null) {
+      return;
+    }
+
+    const title = parseTitle(req.body?.title);
 
     if (!title) {
       return res.status(400).json({
@@ -39,7 +75,7 @@ export const createTask = async (req, res) => {
     const task = await prisma.task.create({
       data: {
         title,
-        userId: req.user.id,
+        userId,
       },
     });
 
@@ -57,12 +93,17 @@ export const createTask = async (req, res) => {
 ========================= */
 export const updateTask = async (req, res) => {
   try {
-    const taskId = Number(req.params.id);
+    const userId = requireUserId(req, res);
+    if (userId === null) {
+      return;
+    }
+
+    const taskId = parseTaskId(req.params.id);
     const { completed, title } = req.body;
     const hasTitle = title !== undefined;
     const hasCompleted = completed !== undefined;
 
-    if (!Number.isInteger(taskId)) {
+    if (taskId === null) {
       return res.status(400).json({ message: "ID inválido" });
     }
 
@@ -70,7 +111,9 @@ export const updateTask = async (req, res) => {
       return res.status(400).json({ message: "Nada para actualizar" });
     }
 
-    if (hasTitle && (typeof title !== "string" || title.trim() === "")) {
+    const normalizedTitle = hasTitle ? parseTitle(title) : null;
+
+    if (hasTitle && !normalizedTitle) {
       return res.status(400).json({ message: "Título inválido" });
     }
 
@@ -81,7 +124,7 @@ export const updateTask = async (req, res) => {
     const task = await prisma.task.findFirst({
       where: {
         id: taskId,
-        userId: req.user.id,
+        userId,
       },
     });
 
@@ -94,13 +137,16 @@ export const updateTask = async (req, res) => {
     const updatedTask = await prisma.task.update({
       where: { id: task.id },
       data: {
-        ...(hasTitle && { title: title.trim() }),
+        ...(hasTitle && { title: normalizedTitle }),
         ...(hasCompleted && { completed }),
       },
     });
 
     return res.json({ task: updatedTask });
   } catch (error) {
+    if (error?.code === "P2025") {
+      return res.status(404).json({ message: "Tarea no encontrada" });
+    }
     console.error("Error al actualizar tarea:", error);
     return res.status(500).json({
       message: "Error interno del servidor",
@@ -113,16 +159,21 @@ export const updateTask = async (req, res) => {
 ========================= */
 export const deleteTask = async (req, res) => {
   try {
-    const taskId = Number(req.params.id);
+    const userId = requireUserId(req, res);
+    if (userId === null) {
+      return;
+    }
 
-    if (!Number.isInteger(taskId)) {
+    const taskId = parseTaskId(req.params.id);
+
+    if (taskId === null) {
       return res.status(400).json({ message: "ID inválido" });
     }
 
     const task = await prisma.task.findFirst({
       where: {
         id: taskId,
-        userId: req.user.id,
+        userId,
       },
     });
 
@@ -138,6 +189,9 @@ export const deleteTask = async (req, res) => {
 
     return res.status(204).send();
   } catch (error) {
+    if (error?.code === "P2025") {
+      return res.status(404).json({ message: "Tarea no encontrada" });
+    }
     console.error("Error al eliminar tarea:", error);
     return res.status(500).json({
       message: "Error interno del servidor",
