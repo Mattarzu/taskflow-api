@@ -7,4 +7,5 @@ export const authRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Demasiados intentos, intenta más tarde" },
+  skip: () => process.env.NODE_ENV === "test" || Boolean(process.env.JEST_WORKER_ID),
 });
