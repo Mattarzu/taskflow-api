@@ -25,6 +25,9 @@ Perfecta como ejemplo de backend **production-ready** con buenas prácticas de s
 - ✅ **CORS, helmet** y `express.json` limit para hardening
 - ✅ **Prisma single-source** de conexión a DB
 - ✅ **Tests end-to-end** (auth + tasks)
+- ✅ **Idempotency-Key** en creación y transiciones de tareas
+- ✅ **Máquina de estados** estricta (`open` → `in_progress` → `done` / `cancelled`)
+- ✅ **Exportación de auditoría** JSON/CSV/Markdown (HTTP y CLI)
 - ✅ **Docker + non-root user** para producción
 - ✅ **CI/CD automatizado** en GitHub Actions
 
@@ -102,22 +105,36 @@ curl -X GET http://localhost:3000/tasks \
 curl -X POST http://localhost:3000/tasks \
   -H "Authorization: Bearer eyJhb..." \
   -H "Content-Type: application/json" \
+  -H "Idempotency-Key: create-task-001" \
   -d '{"title":"Mi nueva tarea"}'
 ```
 
-**PATCH /tasks/:id** — Actualizar tarea
+**PATCH /tasks/:id** — Actualizar tarea o transicionar estado
 ```bash
 curl -X PATCH http://localhost:3000/tasks/1 \
   -H "Authorization: Bearer eyJhb..." \
   -H "Content-Type: application/json" \
-  -d '{"completed":true,"title":"Tarea actualizada"}'
+  -H "Idempotency-Key: patch-task-001" \
+  -d '{"status":"in_progress","title":"Tarea actualizada"}'
 ```
+
+El campo legado `completed: true|false` sigue funcionando y se mapea a `done|open`. Las transiciones inválidas responden `409` con un error estructurado (`INVALID_TRANSITION`) y no persisten cambios.
 
 **DELETE /tasks/:id** — Eliminar tarea
 ```bash
 curl -X DELETE http://localhost:3000/tasks/1 \
   -H "Authorization: Bearer eyJhb..."
 ```
+
+**GET /tasks/audit** — Exportar auditoría de solo lectura
+```bash
+curl -X GET "http://localhost:3000/tasks/audit?format=json&asOf=2026-12-26T12:00:00.000Z" \
+  -H "Authorization: Bearer eyJhb..."
+```
+
+Formatos: `json`, `csv`, `markdown`. También existe el CLI `node scripts/task-audit.js` en `server/`.
+
+Contrato completo: [docs/idempotency-and-state-machine.md](docs/idempotency-and-state-machine.md).
 
 ### Health
 
@@ -151,14 +168,14 @@ Tests incluyen:
 - Autenticación (JWT, token inválido, sin token)
 - Validación de inputs
 - Rate limiting
+- Replay y conflicto de `Idempotency-Key`
+- Transiciones de estado válidas e inválidas
+- Exportación de auditoría JSON/CSV/Markdown y CLI
 
 Salida esperada:
 ```
- PASS  tests/auth.test.js
- PASS  tests/tasks.test.js
-
-Test Suites: 2 passed, 2 total
-Tests:       7 passed, 7 total
+Test Suites: 10 passed, 10 total
+Tests:       90 passed, 90 total
 ```
 
 ## 🔒 Seguridad implementada
@@ -182,7 +199,7 @@ En cada push a `main`/`master`:
 1. Setup: Node 22, PostgreSQL 16 (servicio)
 2. Dependencias: `npm ci` en `server/`
 3. DB: Crea `.env.test`, corre migraciones
-4. Tests: `npm test` (7 tests, ~2s)
+4. Tests: `npm test`
 
 Ver [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
