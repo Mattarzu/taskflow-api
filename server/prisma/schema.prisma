@@ -12,22 +12,71 @@ enum Role {
   ADMIN
 }
 
+enum TaskStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
 model User {
   id       Int    @id @default(autoincrement())
   email    String @unique
   password String
   role     Role   @default(USER)
 
-  tasks Task[]
+  tasks              Task[]
+  transitions        TaskTransition[]
+  idempotencyRecords IdempotencyRecord[]
 }
 
 model Task {
-  id        Int     @id @default(autoincrement())
+  id        Int        @id @default(autoincrement())
   title     String
-  completed Boolean @default(false)
+  completed Boolean    @default(false)
+  status    TaskStatus @default(OPEN)
 
   userId Int
   user   User @relation(fields: [userId], references: [id])
 
-  createdAt DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  dueAt       DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  transitions TaskTransition[]
+}
+
+model TaskTransition {
+  id         Int         @id @default(autoincrement())
+  taskId     Int
+  userId     Int
+  fromStatus TaskStatus?
+  toStatus   TaskStatus
+  action     String
+  createdAt  DateTime    @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([taskId, id])
+}
+
+model IdempotencyRecord {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  key          String
+  requestHash  String
+  method       String
+  path         String
+  state        String
+  statusCode   Int?
+  responseBody Json?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
 }

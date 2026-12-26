@@ -35,6 +35,9 @@ API REST de tareas en Node.js (ESM) + Express + Prisma (Postgres) con JWT y test
 ## Ejemplos rápidos
 - Crear usuario: [src/controllers/auth.controller.js](../src/controllers/auth.controller.js) usa `prisma.user.create` y `bcrypt.hash`.
 - Tareas: [src/routes/task.routes.js](../src/routes/task.routes.js) aplica `authMiddleware` y delega a [src/controllers/task.controller.js](../src/controllers/task.controller.js).
+- Estados: `open | in_progress | done | cancelled` en [src/tasks/state-machine.js](../src/tasks/state-machine.js). Transiciones inválidas → 409 `INVALID_TRANSITION`.
+- Idempotencia: header opcional `Idempotency-Key` en POST/PATCH de tareas; replay idéntico o 409 `IDEMPOTENCY_CONFLICT`.
+- Auditoría: `GET /tasks/audit?format=json|csv|markdown&asOf=` y CLI [scripts/task-audit.js](../scripts/task-audit.js). Contrato en [docs/idempotency-and-state-machine.md](../../docs/idempotency-and-state-machine.md).
 - Flujo de test: [tests/tasks.test.js](../tests/tasks.test.js) registra, loguea y usa token en `/tasks`.
 
 Si necesitas otro nivel de detalle o reglas más estrictas, pídelo y se ajusta.
