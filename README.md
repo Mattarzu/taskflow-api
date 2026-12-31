@@ -213,7 +213,9 @@ Ver [server/.github/copilot-instructions.md](server/.github/copilot-instructions
 
 ## 📝 Licencia
 
-MIT
+Este proyecto se distribuye bajo la [Apache License 2.0](LICENSE). Los nombres y logotipos no están incluidos en esa licencia; ver [marcas](TRADEMARKS.md).
+
+Las versiones anteriores conservan su licencia previa (MIT / ISC). Desde este cambio, el proyecto se publica bajo Apache-2.0. / Earlier versions remain under their previous license (MIT / ISC); from this change onward, the project is licensed under Apache-2.0.
 
 ---
 
